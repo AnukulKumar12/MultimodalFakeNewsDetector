@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multimodal Fake News Detection System | Parul University</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar (Report Page 44/45 Reference) -->
+  <header class="top-nav">
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-logo">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Multimodal Fake News Detection System</span>
+          <span class="brand-sub">RoBERTa + ResNet-50 Deep Learning Fusion</span>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <a href="#detector-section" class="nav-item active" onclick="switchNav('detector')"><i class="fa-solid fa-magnifying-glass-chart"></i> Detect</a>
+        <a href="#india-news-section" class="nav-item" onclick="switchNav('india-news')"><i class="fa-solid fa-newspaper"></i> India Live News</a>
+        <a href="#history-section" class="nav-item" onclick="switchNav('history')"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
+        <a href="#about-section" class="nav-item" onclick="switchNav('about')"><i class="fa-solid fa-circle-info"></i> Architecture</a>
+      </nav>
+
+      <div class="nav-user" id="navUserArea">
+        <button class="btn btn-outline" id="openAuthBtn" onclick="openAuthModal('login')">
+          <i class="fa-solid fa-user-lock"></i> Sign In / Register
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-content">
+    
+    <!-- Hero Banner -->
+    <section class="hero-section">
+      <div class="badge-pill">
+        <i class="fa-solid fa-microchip"></i> Academic Project 2026-27 &bull; Parul Institute of Technology
+      </div>
+      <h1 class="hero-title">Multimodal Fake News Detection System</h1>
+      <p class="hero-desc">
+        Detect fake news using the joint power of transformer language models (<strong>RoBERTa</strong>) and convolutional vision networks (<strong>ResNet-50</strong>) with deep feature fusion.
+      </p>
+    </section>
+
+    <!-- SECTION: DETECTOR & CLASSIFIER (Report Page 44-45 GUI) -->
+    <section id="detector-section" class="dashboard-grid">
+      
+      <!-- Left Column: Input Form -->
+      <div class="card input-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="step-num">1</span>
+            <h2>Choose Detection Mode</h2>
+          </div>
+          <span class="tooltip-tag"><i class="fa-solid fa-bolt"></i> Dual-Modality</span>
+        </div>
+
+        <!-- Mode Selector Cards -->
+        <div class="mode-selector">
+          <div class="mode-card active" id="modeMultimodal" onclick="setMode('multimodal')">
+            <div class="mode-icon"><i class="fa-solid fa-photo-film"></i></div>
+            <div class="mode-info">
+              <h3>Text + Image</h3>
+              <p>Fused multimodal analysis (RoBERTa + ResNet-50) for highest accuracy</p>
+            </div>
+            <div class="mode-badge">Recommended</div>
+          </div>
+
+          <div class="mode-card" id="modeTextOnly" onclick="setMode('text_only')">
+            <div class="mode-icon"><i class="fa-solid fa-file-lines"></i></div>
+            <div class="mode-info">
+              <h3>Text Only</h3>
+              <p>Baseline contextual NLP analysis using RoBERTa transformer</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- News Text Input Form -->
+        <div class="form-group">
+          <div class="label-row">
+            <label for="newsTextInput"><span class="step-num-sm">2</span> Enter News Text / Headline:</label>
+            <span class="char-count" id="charCount">0 characters</span>
+          </div>
+          <textarea id="newsTextInput" rows="5" placeholder="Paste article headline or complete news content to be verified..."></textarea>
+          <div class="quick-samples">
+            <span class="sample-label"><i class="fa-regular fa-lightbulb"></i> Try Sample:</span>
+            <button type="button" class="sample-chip" onclick="loadSample('isro')">ISRO Space Launch (Real)</button>
+            <button type="button" class="sample-chip fake-chip" onclick="loadSample('clouds')">Cotton Clouds Hoax (Fake)</button>
+            <button type="button" class="sample-chip fake-chip" onclick="loadSample('alien')">Himalayan Alien Base (Fake)</button>
+            <button type="button" class="sample-chip fake-chip" onclick="loadSample('rbi')">RBI ₹500 Note Ban (Fake)</button>
+          </div>
+        </div>
+
+        <!-- Associated Image Upload Box (for Multimodal Mode) -->
+        <div class="form-group" id="imageUploadGroup">
+          <label><span class="step-num-sm">3</span> Upload Associated Image (for Multimodal ResNet50 analysis):</label>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="imageInput" accept="image/*" onchange="handleImageSelect(event)" />
+            <div class="dropzone-content" id="dropzoneDefault">
+              <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+              <p class="drop-text">Drag & drop news image here, or <span>Browse</span></p>
+              <span class="drop-hint">Supports JPG, PNG, WEBP &bull; Extracted by ResNet50 (2048-d)</span>
+            </div>
+            <div class="image-preview-wrapper hidden" id="previewContainer">
+              <img id="imagePreview" src="" alt="News Image Preview" />
+              <button type="button" class="btn-remove-image" onclick="removeImage(event)" title="Remove Image">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button class="btn btn-primary btn-block btn-lg" id="analyzeBtn" onclick="runPrediction()">
+          <span id="btnIcon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+          <span id="btnText">Analyze News Authenticity</span>
+        </button>
+      </div>
+
+      <!-- Right Column: Result Panel (Report Page 45 Screenshot Reference) -->
+      <div class="card result-card" id="resultCard">
+        <div class="card-header">
+          <div class="card-title-group">
+            <i class="fa-solid fa-chart-pie card-icon"></i>
+            <h2>Detection Result</h2>
+          </div>
+          <span class="live-status" id="liveStatus"><i class="fa-solid fa-circle"></i> Ready</span>
+        </div>
+
+        <!-- Empty State Placeholder -->
+        <div class="result-placeholder" id="resultPlaceholder">
+          <div class="placeholder-icon">
+            <i class="fa-solid fa-shield-virus"></i>
+          </div>
+          <h3>No Analysis Performed Yet</h3>
+          <p>Submit news text and optional image on the left to inspect linguistic credibility and visual feature alignment.</p>
+        </div>
+
+        <!-- Prediction Result Content -->
+        <div class="result-content hidden" id="resultContent">
+          
+          <!-- Verdict Badge -->
+          <div class="verdict-banner" id="verdictBanner">
+            <div class="verdict-icon-box" id="verdictIconBox">
+              <i class="fa-solid fa-check" id="verdictIcon"></i>
+            </div>
+            <div class="verdict-info">
+              <span class="verdict-sub">System Classification:</span>
+              <h2 class="verdict-label" id="verdictLabel">REAL NEWS</h2>
+              <p class="verdict-tagline" id="verdictTagline">The system predicts that this news item is REAL</p>
+            </div>
+          </div>
+
+          <!-- Confidence Score Gauge -->
+          <div class="metric-box">
+            <div class="metric-row">
+              <span class="metric-title"><i class="fa-solid fa-gauge-high"></i> Confidence Score:</span>
+              <span class="metric-val" id="confidenceValue">92.3%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="confidenceBar" style="width: 92.3%;"></div>
+            </div>
+          </div>
+
+          <!-- Model Details Table (Exactly as in Report Page 45 Screenshot) -->
+          <div class="table-container">
+            <h4 class="table-heading"><i class="fa-solid fa-network-wired"></i> Architecture Pipeline Details</h4>
+            <table class="model-details-table">
+              <tr>
+                <td><i class="fa-solid fa-sliders"></i> Detection Mode:</td>
+                <td id="resDetectionMode" class="text-bold">Text + Image</td>
+              </tr>
+              <tr>
+                <td><i class="fa-solid fa-cube"></i> Text Model:</td>
+                <td id="resTextModel" class="text-bold">RoBERTa</td>
+              </tr>
+              <tr>
+                <td><i class="fa-solid fa-image"></i> Image Model:</td>
+                <td id="resImageModel" class="text-bold">ResNet50</td>
+              </tr>
+              <tr>
+                <td><i class="fa-solid fa-code-merge"></i> Classifier:</td>
+                <td id="resClassifier" class="text-bold">Multimodal Fusion</td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- Sample Image Thumbnail Preview (if multimodal) -->
+          <div class="sample-image-preview hidden" id="resImageWrapper">
+            <span class="preview-caption"><i class="fa-regular fa-image"></i> Processed Image Feature Input:</span>
+            <div class="thumb-frame">
+              <img id="resThumbnail" src="" alt="Analyzed news image" />
+            </div>
+          </div>
+
+          <!-- Diagnostic Explanations -->
+          <div class="reasons-box">
+            <h4 class="reasons-title"><i class="fa-solid fa-magnifying-glass-chart"></i> Semantic & Visual Feature Insights</h4>
+            <ul id="reasonsList" class="reasons-list">
+              <!-- Injected dynamically -->
+            </ul>
+          </div>
+
+          <!-- Actions -->
+          <div class="result-actions">
+            <button class="btn btn-outline btn-sm" onclick="shareResult()"><i class="fa-solid fa-share-nodes"></i> Share Report</button>
+            <button class="btn btn-outline btn-sm" onclick="resetForm()"><i class="fa-solid fa-rotate-left"></i> Test Another</button>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- SECTION: RECENT NEWS IN INDIA (User Request Feature) -->
+    <section id="india-news-section" class="content-section">
+      <div class="section-header">
+        <div>
+          <div class="badge-pill india-badge"><i class="fa-solid fa-location-dot"></i> Live Fact-Check & News Radar</div>
+          <h2 class="section-title">Most Recent News in India</h2>
+          <p class="section-desc">Trending Indian national updates, technology breakthroughs, and viral social media claims ready for 1-click verification.</p>
+        </div>
+        <button class="btn btn-outline" onclick="fetchIndiaNews()"><i class="fa-solid fa-rotate"></i> Refresh Feed</button>
+      </div>
+
+      <div class="news-cards-grid" id="indiaNewsGrid">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+
+    <!-- SECTION: PREDICTION HISTORY (Database Storage) -->
+    <section id="history-section" class="content-section">
+      <div class="section-header">
+        <div>
+          <div class="badge-pill"><i class="fa-solid fa-database"></i> Database Prediction Store</div>
+          <h2 class="section-title">Analysis History & Saved Reports</h2>
+          <p class="section-desc">Historical predictions stored in the database according to the project ER Schema (Users &bull; News &bull; Predictions).</p>
+        </div>
+        <button class="btn btn-outline" onclick="loadHistory()"><i class="fa-solid fa-arrow-rotate-right"></i> Refresh History</button>
+      </div>
+
+      <div class="history-table-wrapper card">
+        <table class="history-table" id="historyTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Submitted News</th>
+              <th>Modality</th>
+              <th>Prediction</th>
+              <th>Confidence</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <!-- Dynamic rows -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION: ARCHITECTURE & METHODOLOGY (Report Documentation Reference) -->
+    <section id="about-section" class="content-section">
+      <div class="section-header">
+        <div>
+          <div class="badge-pill"><i class="fa-solid fa-book-open"></i> Parul University &bull; PIT</div>
+          <h2 class="section-title">System Architecture & Theoretical Framework</h2>
+          <p class="section-desc">Design details from Chapters 1, 3, and 5 of the Major Project Report.</p>
+        </div>
+      </div>
+
+      <div class="about-grid">
+        <div class="card about-card">
+          <div class="card-icon-round"><i class="fa-solid fa-font"></i></div>
+          <h3>1. RoBERTa Text Representation</h3>
+          <p>
+            Extracts rich bidirectional contextual features (768-d) from news articles. Unlike traditional n-gram or TF-IDF models, RoBERTa understands subtle syntactic nuances, sentence structure, and hyperbole.
+          </p>
+        </div>
+
+        <div class="card about-card">
+          <div class="card-icon-round"><i class="fa-solid fa-camera"></i></div>
+          <h3>2. ResNet-50 Visual Features</h3>
+          <p>
+            Employs a 50-layer deep residual network to extract 2048-dimensional high-level visual representations. ResNet-50 acts strictly as an image feature extractor for multimodal alignment.
+          </p>
+        </div>
+
+        <div class="card about-card">
+          <div class="card-icon-round"><i class="fa-solid fa-diagram-project"></i></div>
+          <h3>3. Multimodal Feature Fusion</h3>
+          <p>
+            Textual and visual vectors are projected into a common latent representation and fused using cross-attention gating, allowing the classifier to identify cross-modal discrepancies.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- AUTHENTICATION MODAL (Signup / Sign In connected to Database) -->
+  <div class="modal-overlay hidden" id="authModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeAuthModal()"><i class="fa-solid fa-xmark"></i></button>
+      
+      <div class="modal-header">
+        <div class="modal-icon"><i class="fa-solid fa-user-shield"></i></div>
+        <h2 id="authModalTitle">Welcome to Fake News Detector</h2>
+        <p id="authModalSubtitle">Sign in or create an account to store and track your verified news history.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <!-- Name field (shown on register) -->
+        <div class="form-group hidden" id="authNameGroup">
+          <label for="authName">Full Name</label>
+          <div class="input-with-icon">
+            <i class="fa-solid fa-user"></i>
+            <input type="text" id="authName" placeholder="Enter your full name" />
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label for="authEmail">Email Address</label>
+          <div class="input-with-icon">
+            <i class="fa-solid fa-envelope"></i>
+            <input type="email" id="authEmail" placeholder="e.g. researcher@paruluniversity.ac.in" required />
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label for="authPassword">Password</label>
+          <div class="input-with-icon">
+            <i class="fa-solid fa-key"></i>
+            <input type="password" id="authPassword" placeholder="Minimum 6 characters" required />
+          </div>
+        </div>
+
+        <div class="form-alert hidden" id="authErrorAlert"></div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="authSubmitBtn">
+          Sign In
+        </button>
+
+        <div class="guest-continue">
+          <span>or</span>
+          <button type="button" class="btn-link" onclick="continueAsGuest()">Continue as Guest (No Account)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-container">
+      <p>
+        <strong>Multimodal Fake News Detection System</strong> &bull; Major Project [Session 2026-27]
+      </p>
+      <p class="footer-team">
+        Department of Computer Science & Engineering &bull; Parul Institute of Technology, Vadodara, Gujarat
+      </p>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
